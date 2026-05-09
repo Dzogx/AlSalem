@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#006633">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>جمعية السلام الخيرية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green:       #006633;
+  --green-med:   #1A8C4E;
+  --green-light: #E8F5EE;
+  --green-bg:    #F0FAF4;
+  --gold:        #C8A84B;
+  --gold-light:  #FDF8EC;
+  --red:         #CC0000;
+  --red-dark:    #B91C1C;
+  --red-light:   #FFF0F0;
+  --black:       #1A1A1A;
+  --white:       #FFFFFF;
+  --gray:        #F4F7F4;
+  --gray-mid:    #8A9E8A;
+  --shadow:      0 4px 24px rgba(0,102,51,.13);
+  --shadow-sm:   0 2px 8px rgba(0,0,0,.08);
+  --radius:      16px;
+  --radius-sm:   10px;
+  --nav-h:       68px;
+  --header-h:    64px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background: var(--green-bg);
+  color: var(--black);
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── SPLASH ────────────────────────────────────── */
+#splash {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--green);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 20px;
+  transition: opacity .5s ease, transform .5s ease;
+}
+#splash.hide { opacity: 0; pointer-events: none; transform: scale(1.05); }
+.splash-logo {
+  width: 100px; height: 100px; border-radius: 50%;
+  background: rgba(255,255,255,.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 48px;
+  animation: pulse 1.8s ease-in-out infinite;
+  border: 3px solid rgba(200,168,75,.6);
+}
+@keyframes pulse {
+  0%,100%{ transform: scale(1); box-shadow: 0 0 0 0 rgba(200,168,75,.3); }
+  50%    { transform: scale(1.06); box-shadow: 0 0 0 16px rgba(200,168,75,0); }
+}
+.splash-title { font-family: 'Tajawal',sans-serif; font-size: 26px; font-weight: 900; color: #fff; text-align: center; }
+.splash-sub   { font-size: 13px; color: rgba(255,255,255,.75); }
+.splash-bar   { width: 160px; height: 4px; background: rgba(255,255,255,.2); border-radius: 4px; overflow: hidden; margin-top: 8px; }
+.splash-bar-fill {
+  height: 100%; width: 0; background: var(--gold);
+  border-radius: 4px;
+  animation: load 1.8s ease forwards;
+}
+@keyframes load { to { width: 100%; } }
+
+/* ── APP SHELL ─────────────────────────────────── */
+#app { display: none; flex-direction: column; min-height: 100dvh; }
+#app.visible { display: flex; }
+
+/* ── HEADER ────────────────────────────────────── */
+.app-header {
+  height: var(--header-h);
+  background: var(--green);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 16px rgba(0,102,51,.3);
+}
+.header-logo { display: flex; align-items: center; gap: 10px; }
+.header-logo .logo-icon {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: rgba(255,255,255,.15);
+  border: 2px solid rgba(200,168,75,.5);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.header-logo .logo-text { color: #fff; }
+.header-logo .logo-text .t1 { font-size: 14px; font-weight: 700; font-family: 'Tajawal',sans-serif; }
+.header-logo .logo-text .t2 { font-size: 10px; color: rgba(255,255,255,.7); }
+.header-actions { display: flex; gap: 8px; }
+.header-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255,255,255,.12);
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; transition: background .2s;
+}
+.header-btn:active { background: rgba(255,255,255,.25); }
+.notif-badge {
+  position: relative;
+}
+.notif-badge::after {
+  content: '';
+  position: absolute; top: 6px; right: 6px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid var(--green);
+}
+
+/* ── MAIN CONTENT ──────────────────────────────── */
+.main-content {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: calc(var(--nav-h) + 16px);
+}
+
+/* ── BOTTOM NAV ────────────────────────────────── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: var(--nav-h);
+  background: #fff;
+  display: flex; align-items: stretch;
+  border-top: 1px solid rgba(0,102,51,.12);
+  box-shadow: 0 -4px 24px rgba(0,0,0,.08);
+  z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 3px; cursor: pointer;
+  border: none; background: none;
+  transition: all .2s; position: relative;
+  padding: 8px 4px;
+}
+.nav-item .nav-icon { font-size: 22px; line-height: 1; transition: transform .2s; }
+.nav-item .nav-label { font-size: 10px; font-family: 'Cairo',sans-serif; color: var(--gray-mid); transition: color .2s; }
+.nav-item.active .nav-label { color: var(--green); font-weight: 700; }
+.nav-item.active .nav-icon { transform: translateY(-2px); }
+.nav-item.active::after {
+  content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 32px; height: 3px; background: var(--green); border-radius: 3px 3px 0 0;
+}
+.nav-item:active { background: var(--green-light); border-radius: var(--radius-sm); }
+
+/* ── PAGES ─────────────────────────────────────── */
+.page { display: none; animation: fadeIn .25s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ── DASHBOARD ─────────────────────────────────── */
+.dash-hero {
+  background: linear-gradient(135deg, var(--green) 0%, var(--green-med) 100%);
+  padding: 20px 16px 28px;
+  color: #fff;
+  position: relative; overflow: hidden;
+}
+.dash-hero::before {
+  content: '🕊';
+  position: absolute; right: -10px; top: -10px;
+  font-size: 100px; opacity: .07;
+}
+.dash-hero-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+.dash-greeting { font-size: 13px; opacity: .8; margin-bottom: 2px; }
+.dash-date { font-size: 16px; font-weight: 700; font-family: 'Tajawal',sans-serif; }
+.dash-weather-chip {
+  background: rgba(255,255,255,.15); border-radius: 20px;
+  padding: 5px 12px; font-size: 12px; display: flex; align-items: center; gap: 6px;
+}
+
+/* KPI CARDS */
+.kpi-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; padding: 16px;
+  margin-top: -12px;
+}
+.kpi-card {
+  background: #fff; border-radius: var(--radius);
+  padding: 16px 14px;
+  box-shadow: var(--shadow-sm);
+  position: relative; overflow: hidden;
+  cursor: pointer; transition: transform .2s, box-shadow .2s;
+  border: 1px solid transparent;
+}
+.kpi-card:active { transform: scale(.97); }
+.kpi-card .kpi-accent {
+  position: absolute; top: 0; right: 0;
+  width: 48px; height: 48px; border-radius: 0 var(--radius) 0 100%;
+  opacity: .12;
+}
+.kpi-card .kpi-icon { font-size: 22px; margin-bottom: 8px; }
+.kpi-card .kpi-value {
+  font-size: 32px; font-weight: 900;
+  font-family: 'Tajawal',sans-serif; line-height: 1;
+  margin-bottom: 4px;
+}
+.kpi-card .kpi-label { font-size: 11px; color: var(--gray-mid); font-weight: 600; }
+.kpi-card .kpi-trend {
+  position: absolute; bottom: 12px; left: 14px;
+  font-size: 10px; font-weight: 700; padding: 2px 7px;
+  border-radius: 20px;
+}
+.kpi-card.green  { border-color: rgba(0,102,51,.12); }
+.kpi-card.green  .kpi-value { color: var(--green); }
+.kpi-card.green  .kpi-accent { background: var(--green); }
+.kpi-card.green  .kpi-trend { background: var(--green-light); color: var(--green); }
+.kpi-card.red    { border-color: rgba(204,0,0,.12); }
+.kpi-card.red    .kpi-value { color: var(--red); }
+.kpi-card.red    .kpi-accent { background: var(--red); }
+.kpi-card.red    .kpi-trend { background: var(--red-light); color: var(--red); }
+.kpi-card.gold   { border-color: rgba(200,168,75,.2); }
+.kpi-card.gold   .kpi-value { color: var(--gold); }
+.kpi-card.gold   .kpi-accent { background: var(--gold); }
+.kpi-card.gold   .kpi-trend { background: var(--gold-light); color: #92600A; }
+.kpi-card.teal   { border-color: rgba(26,140,78,.15); }
+.kpi-card.teal   .kpi-value { color: var(--green-med); }
+.kpi-card.teal   .kpi-accent { background: var(--green-med); }
+.kpi-card.teal   .kpi-trend { background: var(--green-light); color: var(--green-med); }
+
+/* SECTION HEADERS */
+.section-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 4px 16px 10px;
+}
+.section-title { font-size: 15px; font-weight: 700; font-family: 'Tajawal',sans-serif; }
+.section-link { font-size: 12px; color: var(--green); font-weight: 600; }
+
+/* ALERT STRIP */
+.alert-strip {
+  margin: 0 16px 16px;
+  background: var(--red-light);
+  border: 1px solid rgba(185,28,28,.2);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.alert-strip .alert-icon { font-size: 20px; flex-shrink: 0; }
+.alert-strip .alert-content { flex: 1; }
+.alert-strip .alert-title { font-size: 13px; font-weight: 700; color: var(--red-dark); }
+.alert-strip .alert-sub   { font-size: 11px; color: #666; margin-top: 2px; }
+
+/* URGENT LIST */
+.urgent-list { padding: 0 16px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.urgent-card {
+  background: #fff; border-radius: var(--radius-sm);
+  padding: 12px 14px; display: flex; align-items: center; gap: 12px;
+  box-shadow: var(--shadow-sm); border-right: 4px solid var(--red);
+  cursor: pointer; transition: transform .15s;
+}
+.urgent-card:active { transform: scale(.98); }
+.urgent-card .uc-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--red-light); display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.urgent-card .uc-info { flex: 1; min-width: 0; }
+.urgent-card .uc-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.urgent-card .uc-meta { font-size: 11px; color: var(--gray-mid); margin-top: 2px; }
+.urgent-card .uc-days {
+  background: var(--red-light); color: var(--red);
+  font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px;
+  white-space: nowrap;
+}
+
+/* RECENT OPS */
+.ops-list { padding: 0 16px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+.op-card {
+  background: #fff; border-radius: var(--radius-sm);
+  padding: 12px 14px; display: flex; align-items: center; gap: 12px;
+  box-shadow: var(--shadow-sm); cursor: pointer; transition: transform .15s;
+}
+.op-card:active { transform: scale(.98); }
+.op-chip {
+  width: 42px; height: 42px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.op-card .op-info { flex: 1; min-width: 0; }
+.op-card .op-type { font-size: 13px; font-weight: 700; }
+.op-card .op-name { font-size: 11px; color: var(--gray-mid); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.op-card .op-amount { font-size: 13px; font-weight: 700; color: var(--green); white-space: nowrap; }
+.op-card .op-date { font-size: 10px; color: var(--gray-mid); text-align: left; }
+
+/* ── LIST PAGES ────────────────────────────────── */
+.page-header {
+  background: var(--green);
+  padding: 16px 16px 20px;
+  color: #fff;
+}
+.page-header h1 { font-size: 18px; font-weight: 700; font-family: 'Tajawal',sans-serif; }
+.page-header p  { font-size: 12px; opacity: .8; margin-top: 3px; }
+.search-bar {
+  margin: -16px 16px 0;
+  background: #fff;
+  border-radius: var(--radius);
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 14px;
+  box-shadow: var(--shadow);
+  height: 48px;
+  position: relative; z-index: 2;
+}
+.search-bar input {
+  flex: 1; border: none; outline: none;
+  font-family: 'Cairo',sans-serif; font-size: 14px;
+  background: transparent; color: var(--black);
+  text-align: right;
+}
+.search-bar input::placeholder { color: var(--gray-mid); }
+.search-icon { font-size: 18px; color: var(--gray-mid); }
+
+.filter-row {
+  display: flex; gap: 8px; padding: 12px 16px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.filter-row::-webkit-scrollbar { display: none; }
+.filter-chip {
+  background: #fff; border: 1.5px solid var(--green-light);
+  border-radius: 20px; padding: 6px 14px;
+  font-size: 12px; font-family: 'Cairo',sans-serif;
+  cursor: pointer; white-space: nowrap;
+  transition: all .2s; color: var(--gray-mid);
+}
+.filter-chip.active {
+  background: var(--green); border-color: var(--green);
+  color: #fff; font-weight: 700;
+}
+
+/* BENEFICIARY CARDS */
+.ben-list { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; padding-bottom: 20px; }
+.ben-card {
+  background: #fff; border-radius: var(--radius);
+  padding: 14px 16px; box-shadow: var(--shadow-sm);
+  display: flex; gap: 14px; cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+  border: 1px solid var(--green-light);
+}
+.ben-card:active { transform: scale(.98); box-shadow: none; }
+.ben-avatar {
+  width: 48px; height: 48px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0; font-weight: 900;
+  font-family: 'Tajawal',sans-serif;
+}
+.ben-avatar.high   { background: var(--red-light); color: var(--red); }
+.ben-avatar.medium { background: var(--gold-light); color: #92600A; }
+.ben-avatar.low    { background: var(--green-light); color: var(--green); }
+.ben-info { flex: 1; min-width: 0; }
+.ben-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.ben-meta { font-size: 11px; color: var(--gray-mid); display: flex; gap: 10px; flex-wrap: wrap; }
+.ben-meta span { display: flex; align-items: center; gap: 3px; }
+.priority-badge {
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 700; align-self: flex-start;
+}
+.priority-badge.high   { background: var(--red-light); color: var(--red); }
+.priority-badge.medium { background: var(--gold-light); color: #92600A; }
+.priority-badge.low    { background: var(--green-light); color: var(--green); }
+.ben-days-chip {
+  font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 20px;
+  margin-top: 5px; display: inline-block;
+}
+.ben-days-chip.danger  { background: var(--red-light); color: var(--red); }
+.ben-days-chip.warning { background: var(--gold-light); color: #92600A; }
+.ben-days-chip.ok      { background: var(--green-light); color: var(--green); }
+
+/* ── FAB ───────────────────────────────────────── */
+.fab {
+  position: fixed; bottom: calc(var(--nav-h) + 16px); left: 16px;
+  width: 54px; height: 54px; border-radius: 50%;
+  background: var(--green); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; box-shadow: 0 4px 20px rgba(0,102,51,.4);
+  cursor: pointer; border: none; z-index: 50;
+  transition: transform .2s, box-shadow .2s;
+}
+.fab:active { transform: scale(.92); box-shadow: 0 2px 10px rgba(0,102,51,.3); }
+
+/* ── MODAL ─────────────────────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,.5);
+  display: flex; align-items: flex-end;
+  opacity: 0; pointer-events: none;
+  transition: opacity .3s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-sheet {
+  background: #fff; width: 100%; max-height: 92dvh;
+  border-radius: 20px 20px 0 0;
+  padding: 0 0 env(safe-area-inset-bottom);
+  overflow-y: auto;
+  transform: translateY(100%);
+  transition: transform .35s cubic-bezier(.32,.72,0,1);
+}
+.modal-overlay.open .modal-sheet { transform: translateY(0); }
+.modal-handle {
+  width: 40px; height: 4px; background: #E0E0E0;
+  border-radius: 4px; margin: 10px auto 4px;
+}
+.modal-header {
+  padding: 12px 20px 16px;
+  border-bottom: 1px solid var(--green-light);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.modal-title { font-size: 17px; font-weight: 700; font-family: 'Tajawal',sans-serif; }
+.modal-close {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--gray); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.modal-body { padding: 16px 20px; }
+
+/* FORM */
+.form-group { margin-bottom: 16px; }
+.form-label { font-size: 12px; font-weight: 700; color: var(--gray-mid); margin-bottom: 6px; display: block; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; padding: 12px 14px;
+  background: var(--gray); border: 1.5px solid var(--green-light);
+  border-radius: var(--radius-sm);
+  font-family: 'Cairo',sans-serif; font-size: 14px; color: var(--black);
+  text-align: right; outline: none; transition: border-color .2s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--green); background: #fff;
+}
+.form-textarea { min-height: 80px; resize: none; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.btn-submit {
+  width: 100%; padding: 14px;
+  background: var(--green); color: #fff;
+  border: none; border-radius: var(--radius);
+  font-family: 'Cairo',sans-serif; font-size: 15px; font-weight: 700;
+  cursor: pointer; transition: background .2s, transform .1s;
+  margin-top: 8px;
+}
+.btn-submit:active { transform: scale(.98); background: var(--green-med); }
+
+/* ── INVENTORY ─────────────────────────────────── */
+.inv-list { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; padding-bottom: 20px; }
+.inv-card {
+  background: #fff; border-radius: var(--radius);
+  padding: 14px 16px; box-shadow: var(--shadow-sm);
+  display: flex; gap: 14px; cursor: pointer;
+  transition: transform .15s; border: 1px solid var(--green-light);
+}
+.inv-card:active { transform: scale(.98); }
+.inv-icon {
+  width: 48px; height: 48px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; flex-shrink: 0;
+}
+.inv-info { flex: 1; min-width: 0; }
+.inv-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.inv-cat { font-size: 11px; color: var(--gray-mid); margin-bottom: 8px; }
+.inv-bar-wrap {
+  display: flex; align-items: center; gap: 10px;
+}
+.inv-bar {
+  flex: 1; height: 6px; background: var(--green-light); border-radius: 6px; overflow: hidden;
+}
+.inv-bar-fill { height: 100%; border-radius: 6px; transition: width .5s ease; }
+.inv-bar-fill.ok      { background: var(--green); }
+.inv-bar-fill.warning { background: var(--gold); }
+.inv-bar-fill.danger  { background: var(--red); }
+.inv-qty { font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+/* ── ALERTS PAGE ───────────────────────────────── */
+.alerts-hero {
+  background: linear-gradient(135deg, var(--red-dark) 0%, var(--red) 100%);
+  padding: 20px 16px 32px; color: #fff;
+}
+.alerts-hero h1 { font-size: 20px; font-weight: 700; font-family:'Tajawal',sans-serif; margin-bottom: 4px; }
+.alerts-hero p  { font-size: 12px; opacity: .8; }
+.alert-section-title {
+  font-size: 13px; font-weight: 700; padding: 12px 16px 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.alert-item {
+  margin: 0 16px 8px;
+  background: #fff; border-radius: var(--radius-sm);
+  padding: 12px 14px; display: flex; align-items: center; gap: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.alert-item .ai-icon {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; flex-shrink: 0;
+}
+.alert-item .ai-info { flex: 1; min-width: 0; }
+.alert-item .ai-title { font-size: 13px; font-weight: 700; }
+.alert-item .ai-sub   { font-size: 11px; color: var(--gray-mid); margin-top: 2px; }
+.alert-item .ai-badge {
+  font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; white-space: nowrap;
+}
+.ai-badge.red  { background: var(--red-light); color: var(--red); }
+.ai-badge.gold { background: var(--gold-light); color: #92600A; }
+
+/* ── REPORTS PAGE ──────────────────────────────── */
+.reports-hero {
+  background: linear-gradient(135deg, var(--green) 0%, var(--green-med) 100%);
+  padding: 20px 16px 32px; color: #fff;
+}
+.reports-hero h1 { font-size: 20px; font-weight: 700; font-family:'Tajawal',sans-serif; margin-bottom: 4px; }
+.reports-hero p  { font-size: 12px; opacity: .8; }
+.report-card {
+  margin: 0 16px 12px;
+  background: #fff; border-radius: var(--radius);
+  padding: 16px; box-shadow: var(--shadow-sm);
+  border: 1px solid var(--green-light);
+}
+.report-card-title {
+  font-size: 14px; font-weight: 700; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+  font-family: 'Tajawal',sans-serif;
+}
+.report-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 9px 0; border-bottom: 1px solid var(--green-light);
+}
+.report-row:last-child { border-bottom: none; }
+.report-row .rr-label { font-size: 13px; color: var(--gray-mid); }
+.report-row .rr-val { font-size: 13px; font-weight: 700; }
+.report-row .rr-bar-wrap { flex: 1; margin: 0 12px; height: 6px; background: var(--green-light); border-radius: 6px; overflow: hidden; }
+.report-row .rr-bar { height: 100%; border-radius: 6px; }
+.chart-donut {
+  display: flex; gap: 16px; align-items: center; margin-top: 8px;
+}
+.donut-svg { flex-shrink: 0; }
+.donut-legend { display: flex; flex-direction: column; gap: 6px; }
+.donut-legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.donut-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── TOAST ─────────────────────────────────────── */
+.toast {
+  position: fixed; bottom: calc(var(--nav-h) + 12px); left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--black); color: #fff;
+  padding: 10px 20px; border-radius: 24px;
+  font-size: 13px; font-weight: 600;
+  opacity: 0; transition: all .3s; pointer-events: none;
+  white-space: nowrap; z-index: 500;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── EMPTY STATE ───────────────────────────────── */
+.empty-state {
+  text-align: center; padding: 40px 20px;
+  color: var(--gray-mid);
+}
+.empty-state .es-icon { font-size: 48px; margin-bottom: 12px; opacity: .5; }
+.empty-state h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; color: var(--black); }
+.empty-state p  { font-size: 13px; }
+
+/* ── SCROLLBAR ─────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--green-light); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">🕊</div>
+  <div>
+    <div class="splash-title">جمعية السلام الخيرية</div>
+    <div class="splash-sub">AL SALAM CHARITY ASSOCIATION</div>
+  </div>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-logo">
+      <div class="logo-icon">🕊</div>
+      <div class="logo-text">
+        <div class="t1">جمعية السلام</div>
+        <div class="t2">بلدية العالية</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="header-btn notif-badge" onclick="showPage('alerts')" title="التنبيهات">🔔</button>
+      <button class="header-btn" onclick="showToast('⚙️ الإعدادات قريباً')" title="الإعدادات">⚙️</button>
+    </div>
+  </header>
+
+  <!-- Pages -->
+  <div class="main-content">
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div id="page-dash" class="page active">
+      <div class="dash-hero">
+        <div class="dash-hero-top">
+          <div>
+            <div class="dash-greeting">أهلاً بك 👋</div>
+            <div class="dash-date" id="today-date">—</div>
+          </div>
+          <div class="dash-weather-chip">🌿 العالية <span id="today-day"></span></div>
+        </div>
+        <div style="font-size:13px;opacity:.85;">لوحة القيادة التنفيذية — V4</div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card green" onclick="showPage('ben')">
+          <div class="kpi-accent"></div>
+          <div class="kpi-icon">👥</div>
+          <div class="kpi-value" id="kpi-ben">10</div>
+          <div class="kpi-label">إجمالي المستفيدين</div>
+          <div class="kpi-trend">+2 هذا الشهر</div>
+        </div>
+        <div class="kpi-card red" onclick="showPage('alerts')">
+          <div class="kpi-accent"></div>
+          <div class="kpi-icon">🔴</div>
+          <div class="kpi-value" id="kpi-high">6</div>
+          <div class="kpi-label">أولوية عالية</div>
+          <div class="kpi-trend">⚠️ تحتاج متابعة</div>
+        </div>
+        <div class="kpi-card gold" onclick="showPage('reports')">
+          <div class="kpi-accent"></div>
+          <div class="kpi-icon">💰</div>
+          <div class="kpi-value" id="kpi-don">495K</div>
+          <div class="kpi-label">إجمالي التبرعات (دج)</div>
+          <div class="kpi-trend">✓ محدّث</div>
+        </div>
+        <div class="kpi-card teal" onclick="showPage('ops')">
+          <div class="kpi-accent"></div>
+          <div class="kpi-icon">📋</div>
+          <div class="kpi-value" id="kpi-ops">10</div>
+          <div class="kpi-label">عمليات المساعدة</div>
+          <div class="kpi-trend">هذا الشهر</div>
+        </div>
+      </div>
+
+      <div class="alert-strip">
+        <div class="alert-icon">🚨</div>
+        <div class="alert-content">
+          <div class="alert-title">3 تنبيهات تحتاج اهتماماً فورياً</div>
+          <div class="alert-sub">إعارة متأخرة • مخزون ناقص • مستفيدون بلا مساعدة > 90 يوم</div>
+        </div>
+        <div onclick="showPage('alerts')" style="font-size:18px;color:var(--red);cursor:pointer;">←</div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">🆘 يحتاجون مساعدة الآن</div>
+        <div class="section-link" onclick="showPage('ben')">عرض الكل</div>
+      </div>
+      <div class="urgent-list" id="urgent-list"></div>
+
+      <div class="section-header">
+        <div class="section-title">📋 آخر العمليات</div>
+        <div class="section-link" onclick="showPage('ops')">عرض الكل</div>
+      </div>
+      <div class="ops-list" id="recent-ops"></div>
+    </div>
+
+    <!-- ═══ BENEFICIARIES ═══ -->
+    <div id="page-ben" class="page">
+      <div class="page-header">
+        <h1>👥 سجل المستفيدين</h1>
+        <p>إجمالي <span id="ben-count">10</span> مستفيد مسجل</p>
+      </div>
+      <div class="search-bar" style="margin-top:-16px;">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="ben-search" placeholder="ابحث باسم المستفيد أو رقمه..." oninput="filterBen(this.value)">
+      </div>
+      <div class="filter-row">
+        <div class="filter-chip active" onclick="filterBenPri('all',this)">الكل</div>
+        <div class="filter-chip" onclick="filterBenPri('عالية',this)">🔴 أولوية عالية</div>
+        <div class="filter-chip" onclick="filterBenPri('متوسطة',this)">🟡 متوسطة</div>
+        <div class="filter-chip" onclick="filterBenPri('منخفضة',this)">🟢 منخفضة</div>
+      </div>
+      <div class="ben-list" id="ben-list"></div>
+    </div>
+
+    <!-- ═══ OPERATIONS ═══ -->
+    <div id="page-ops" class="page">
+      <div class="page-header">
+        <h1>📋 عمليات المساعدة</h1>
+        <p>سجل كامل لجميع عمليات التوزيع والدعم</p>
+      </div>
+      <div class="search-bar" style="margin-top:-16px;">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="ابحث في العمليات...">
+      </div>
+      <div class="filter-row">
+        <div class="filter-chip active">الكل</div>
+        <div class="filter-chip">توزيع غذائي</div>
+        <div class="filter-chip">دعم مالي</div>
+        <div class="filter-chip">كسوة</div>
+        <div class="filter-chip">دعم طبي</div>
+      </div>
+      <div class="ops-list" id="ops-full-list" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- ═══ INVENTORY ═══ -->
+    <div id="page-inv" class="page">
+      <div class="page-header">
+        <h1>📦 المخزون</h1>
+        <p>تتبع المواد والمعدات — تنبيه تلقائي عند النقص</p>
+      </div>
+      <div style="height:16px;"></div>
+      <div class="inv-list" id="inv-list"></div>
+    </div>
+
+    <!-- ═══ ALERTS ═══ -->
+    <div id="page-alerts" class="page">
+      <div class="alerts-hero">
+        <h1>🚨 نظام التنبيهات</h1>
+        <p>تتجدد تلقائياً | 🔴 طارئ | 🟡 تحذير</p>
+      </div>
+      <div style="margin-top:-16px;" id="alerts-content"></div>
+    </div>
+
+    <!-- ═══ REPORTS ═══ -->
+    <div id="page-reports" class="page">
+      <div class="reports-hero">
+        <h1>📈 التقارير</h1>
+        <p>إحصائيات وتحليلات — بيانات حية</p>
+      </div>
+      <div style="margin-top:-16px; padding-top:24px;" id="reports-content"></div>
+    </div>
+
+  </div><!-- /main-content -->
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-dash" onclick="showPage('dash')">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">الرئيسية</span>
+    </button>
+    <button class="nav-item" id="nav-ben" onclick="showPage('ben')">
+      <span class="nav-icon">👥</span>
+      <span class="nav-label">المستفيدون</span>
+    </button>
+    <button class="nav-item" id="nav-ops" onclick="showPage('ops')">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label">العمليات</span>
+    </button>
+    <button class="nav-item" id="nav-inv" onclick="showPage('inv')">
+      <span class="nav-icon">📦</span>
+      <span class="nav-label">المخزون</span>
+    </button>
+    <button class="nav-item" id="nav-reports" onclick="showPage('reports')">
+      <span class="nav-icon">📈</span>
+      <span class="nav-label">التقارير</span>
+    </button>
+  </nav>
+
+  <!-- FAB -->
+  <button class="fab" id="fab" onclick="openAddModal()">＋</button>
+</div><!-- /app -->
+
+<!-- ADD MODAL -->
+<div class="modal-overlay" id="add-modal" onclick="closeModalOnOverlay(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">➕ إضافة عملية مساعدة</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">رقم المستفيد *</label>
+        <select class="form-select" id="f-ben-id">
+          <option value="">اختر المستفيد...</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">نوع العملية *</label>
+          <select class="form-select" id="f-op-type">
+            <option>توزيع غذائي</option>
+            <option>دعم مالي</option>
+            <option>كسوة</option>
+            <option>دعم طبي</option>
+            <option>مساعدة مدرسية</option>
+            <option>دعم سكن</option>
+            <option>أخرى</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">نوع المساعدة *</label>
+          <select class="form-select" id="f-help-type">
+            <option>مواد غذائية</option>
+            <option>دعم نقدي</option>
+            <option>ملابس</option>
+            <option>أدوية</option>
+            <option>لوازم مدرسية</option>
+            <option>مواد بناء</option>
+            <option>أخرى</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">القيمة (دج)</label>
+          <input type="number" class="form-input" id="f-value" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">التاريخ *</label>
+          <input type="date" class="form-input" id="f-date">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ملاحظات</label>
+        <textarea class="form-textarea" id="f-notes" placeholder="أي ملاحظات إضافية..."></textarea>
+      </div>
+      <button class="btn-submit" onclick="submitOperation()">✅ حفظ العملية</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// DATA STORE
+// ═══════════════════════════════════════════════════
+const DB = {
+  beneficiaries: [
+    {id:"BEN-001",name:"أحمد بن علي",   phone:"0555-123456",address:"حي السلام",status:"أرمل / 3 أطفال",family:4,priority:"عالية",  lastHelp:"2024-01-15",notes:"أولوية قصوى"},
+    {id:"BEN-002",name:"فاطمة بوزيدي",  phone:"0661-789012",address:"شارع الاستقلال",status:"أرملة / 2 أطفال",family:3,priority:"عالية",  lastHelp:"2024-03-01",notes:"حالة صعبة"},
+    {id:"BEN-003",name:"محمد الطاهر",   phone:"0770-345678",address:"حي النور",status:"متزوج / معطل",family:5,priority:"متوسطة",lastHelp:"2024-04-10",notes:""},
+    {id:"BEN-004",name:"خديجة بلقاسم",  phone:"0550-901234",address:"أولاد يوسف",status:"أرملة / 4 أطفال",family:5,priority:"عالية",  lastHelp:"2024-04-20",notes:"دعم منتظم"},
+    {id:"BEN-005",name:"عمر سعيدي",     phone:"0662-567890",address:"حي الأمل",status:"أعزب / عاطل",family:1,priority:"منخفضة",lastHelp:"2024-04-01",notes:""},
+    {id:"BEN-006",name:"سليمة حمادي",   phone:"0771-222333",address:"المدينة الجديدة",status:"أرملة / 3 أطفال",family:4,priority:"عالية",  lastHelp:"2024-02-10",notes:""},
+    {id:"BEN-007",name:"يوسف بن موسى",  phone:"0661-444555",address:"حي السلام",status:"متزوج / مريض",family:6,priority:"متوسطة",lastHelp:"2024-04-05",notes:"سكري"},
+    {id:"BEN-008",name:"نجاة بوعزيز",   phone:"0550-333444",address:"حي الزيتون",status:"أرملة / طفل",family:2,priority:"متوسطة",lastHelp:"2024-03-15",notes:""},
+    {id:"BEN-009",name:"إبراهيم كراش",  phone:"0665-777888",address:"المركز",status:"متزوج / 5 أطفال",family:7,priority:"عالية",  lastHelp:"2024-04-08",notes:""},
+    {id:"BEN-010",name:"حورية مرزوق",   phone:"0771-555666",address:"الدوار القديم",status:"أرملة / 6 أطفال",family:7,priority:"عالية",  lastHelp:"2024-01-20",notes:"أولوية قصوى"},
+  ],
+  operations: [
+    {id:"OPS-001",date:"2024-04-10",type:"توزيع غذائي",  benId:"BEN-001",helpType:"مواد غذائية",value:5000, notes:"طرد رمضاني"},
+    {id:"OPS-002",date:"2024-04-10",type:"توزيع غذائي",  benId:"BEN-002",helpType:"مواد غذائية",value:5000, notes:""},
+    {id:"OPS-003",date:"2024-04-12",type:"دعم مالي",     benId:"BEN-004",helpType:"دعم نقدي",   value:10000,notes:"مساعدة عاجلة"},
+    {id:"OPS-004",date:"2024-04-15",type:"كسوة",         benId:"BEN-003",helpType:"ملابس",       value:3000, notes:""},
+    {id:"OPS-005",date:"2024-04-18",type:"دعم طبي",      benId:"BEN-001",helpType:"أدوية",       value:2500, notes:""},
+    {id:"OPS-006",date:"2024-04-20",type:"مساعدة مدرسية",benId:"BEN-006",helpType:"لوازم مدرسية",value:1800,notes:""},
+    {id:"OPS-007",date:"2024-04-22",type:"توزيع غذائي",  benId:"BEN-007",helpType:"مواد غذائية",value:5000, notes:""},
+    {id:"OPS-008",date:"2024-04-25",type:"دعم مالي",     benId:"BEN-009",helpType:"دعم نقدي",   value:8000, notes:""},
+    {id:"OPS-009",date:"2024-04-28",type:"كسوة",         benId:"BEN-010",helpType:"ملابس",       value:4500, notes:""},
+    {id:"OPS-010",date:"2024-04-30",type:"دعم طبي",      benId:"BEN-002",helpType:"أدوية",       value:3200, notes:""},
+  ],
+  donations: [
+    {id:"DON-001",donor:"عبد الرحمان مساوي",type:"نقدي",amount:50000, date:"2024-03-01"},
+    {id:"DON-002",donor:"شركة البركة",       type:"عيني",amount:0,     date:"2024-03-05"},
+    {id:"DON-003",donor:"بلدية العالية",     type:"إعانة",amount:200000,date:"2024-03-10"},
+    {id:"DON-004",donor:"فاعل خير مجهول",   type:"نقدي",amount:30000, date:"2024-03-20"},
+    {id:"DON-005",donor:"جمعية المغتربين",  type:"نقدي",amount:80000, date:"2024-04-01"},
+    {id:"DON-006",donor:"أحمد الكريم",      type:"نقدي",amount:15000, date:"2024-04-15"},
+    {id:"DON-007",donor:"مؤسسة الرحمة",    type:"هبة", amount:120000,date:"2024-04-20"},
+  ],
+  inventory: [
+    {id:"INV-001",name:"طرود غذائية",    cat:"مواد غذائية",qty:45, min:10},
+    {id:"INV-002",name:"كراسي للإعارة", cat:"أثاث",       qty:12, min:3},
+    {id:"INV-003",name:"خيمة احتفالات", cat:"معدات",      qty:2,  min:1},
+    {id:"INV-004",name:"أجهزة تدفئة",   cat:"معدات",      qty:5,  min:2},
+    {id:"INV-005",name:"ملابس أطفال",   cat:"ملابس",      qty:30, min:5},
+    {id:"INV-006",name:"ملابس بالغ",    cat:"ملابس",      qty:25, min:5},
+    {id:"INV-007",name:"أدوية أساسية",  cat:"طبي",        qty:2,  min:10},
+    {id:"INV-008",name:"لوازم مدرسية",  cat:"تعليمي",     qty:15, min:5},
+    {id:"INV-009",name:"حقائب مدرسية",  cat:"تعليمي",     qty:8,  min:5},
+    {id:"INV-010",name:"مواد بناء",     cat:"بناء",       qty:0,  min:5},
+  ],
+  loans: [
+    {id:"LOA-001",invId:"INV-002",entity:"مدرسة الاستقلال",      given:"2024-03-15",due:"2024-04-15"},
+    {id:"LOA-002",invId:"INV-003",entity:"بلدية العالية",         given:"2024-04-01",due:"2024-04-05"},
+    {id:"LOA-003",invId:"INV-004",entity:"مسجد الرحمة",           given:"2024-03-01",due:"2024-03-31"},
+    {id:"LOA-004",invId:"INV-002",entity:"مركز التكوين المهني",   given:"2024-04-10",due:"2025-05-10"},
+  ]
+};
+
+// ═══════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════
+const TODAY = new Date();
+
+function daysSince(dateStr) {
+  if (!dateStr) return 9999;
+  const d = new Date(dateStr);
+  return Math.floor((TODAY - d) / 86400000);
+}
+
+function getBenName(id) {
+  const b = DB.beneficiaries.find(b => b.id === id);
+  return b ? b.name : "غير موجود";
+}
+
+function getInvName(id) {
+  const inv = DB.inventory.find(i => i.id === id);
+  return inv ? inv.name : "غير موجود";
+}
+
+function formatAmount(n) {
+  if (n === 0) return "—";
+  if (n >= 1000000) return (n/1000000).toFixed(1) + "م";
+  if (n >= 1000)    return (n/1000).toFixed(0) + "K";
+  return n.toLocaleString("ar-DZ");
+}
+
+const opEmojis = {
+  "توزيع غذائي":   {icon:"🌾",bg:"#E8F5EE"},
+  "دعم مالي":      {icon:"💵",bg:"#FDF8EC"},
+  "كسوة":          {icon:"👗",bg:"#EEF4FF"},
+  "دعم طبي":       {icon:"💊",bg:"#FFF0F0"},
+  "مساعدة مدرسية":{icon:"📚",bg:"#F0F0FF"},
+  "دعم سكن":       {icon:"🏠",bg:"#F5F0FF"},
+  "أخرى":          {icon:"🤝",bg:"#F5F5F5"},
+};
+
+const catEmojis = {
+  "مواد غذائية":"🌾","أثاث":"🪑","معدات":"🔧",
+  "ملابس":"👕","طبي":"💊","تعليمي":"📚",
+  "بناء":"🧱","نظافة":"🧹","منسوجات":"🛏"
+};
+
+function priorityClass(p) {
+  return p==="عالية"?"high":p==="متوسطة"?"medium":"low";
+}
+
+function loanStatus(dueStr) {
+  const due = new Date(dueStr);
+  if (TODAY > due) return {label:"متأخر",cls:"red"};
+  return {label:"في الوقت",cls:"green"};
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+window.onload = () => {
+  setTimeout(() => {
+    document.getElementById('splash').classList.add('hide');
+    document.getElementById('app').classList.add('visible');
+    initApp();
+  }, 2200);
+};
+
+function initApp() {
+  // Date
+  const days = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  const months = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  document.getElementById('today-date').textContent =
+    `${TODAY.getDate()} ${months[TODAY.getMonth()]} ${TODAY.getFullYear()}`;
+  document.getElementById('today-day').textContent = days[TODAY.getDay()];
+
+  // KPIs
+  const totalDon = DB.donations.reduce((s,d)=>s+d.amount,0);
+  document.getElementById('kpi-ben').textContent = DB.beneficiaries.length;
+  document.getElementById('kpi-high').textContent = DB.beneficiaries.filter(b=>b.priority==="عالية").length;
+  document.getElementById('kpi-don').textContent = formatAmount(totalDon);
+  document.getElementById('kpi-ops').textContent = DB.operations.length;
+  document.getElementById('ben-count').textContent = DB.beneficiaries.length;
+
+  // Build pages
+  buildUrgentList();
+  buildRecentOps();
+  buildBenList(DB.beneficiaries);
+  buildOpsList(DB.operations);
+  buildInventory();
+  buildAlerts();
+  buildReports();
+  buildBenDropdown();
+  document.getElementById('f-date').value = TODAY.toISOString().split('T')[0];
+}
+
+// ═══════════════════════════════════════════════════
+// URGENT LIST
+// ═══════════════════════════════════════════════════
+function buildUrgentList() {
+  const urgent = DB.beneficiaries
+    .filter(b => b.priority === "عالية")
+    .map(b => ({ ...b, days: daysSince(b.lastHelp) }))
+    .sort((a,b) => b.days - a.days)
+    .slice(0, 5);
+
+  const el = document.getElementById('urgent-list');
+  el.innerHTML = urgent.map(b => `
+    <div class="urgent-card" onclick="showToast('👤 ${b.name} – ${b.status}')">
+      <div class="uc-avatar">🙋</div>
+      <div class="uc-info">
+        <div class="uc-name">${b.name}</div>
+        <div class="uc-meta">👨‍👩‍👧 ${b.family} أفراد • ${b.address}</div>
+      </div>
+      <div class="uc-days">${b.days} يوم</div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// RECENT OPS
+// ═══════════════════════════════════════════════════
+function buildRecentOps() {
+  const recent = [...DB.operations].reverse().slice(0, 6);
+  const el = document.getElementById('recent-ops');
+  el.innerHTML = recent.map(op => {
+    const e = opEmojis[op.type] || opEmojis["أخرى"];
+    return `
+      <div class="op-card" onclick="showToast('✅ ${op.type} – ${getBenName(op.benId)}')">
+        <div class="op-chip" style="background:${e.bg}">${e.icon}</div>
+        <div class="op-info">
+          <div class="op-type">${op.type}</div>
+          <div class="op-name">${getBenName(op.benId)} • ${op.helpType}</div>
+        </div>
+        <div>
+          <div class="op-amount">${formatAmount(op.value)} دج</div>
+          <div class="op-date">${op.date}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// BEN LIST
+// ═══════════════════════════════════════════════════
+function buildBenList(list) {
+  const el = document.getElementById('ben-list');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty-state"><div class="es-icon">🔍</div><h3>لا نتائج</h3><p>حاول بحثاً مختلفاً</p></div>`;
+    return;
+  }
+  el.innerHTML = list.map(b => {
+    const days = daysSince(b.lastHelp);
+    const pc   = priorityClass(b.priority);
+    const initials = b.name.split(' ').map(w=>w[0]).slice(0,2).join('');
+    const daysClass = days>90?"danger":days>30?"warning":"ok";
+    const daysText  = days>90?"⚠️ "+days+" يوم بلا مساعدة":"آخر مساعدة منذ "+days+" يوم";
+    return `
+      <div class="ben-card" onclick="showToast('👤 ${b.name} – هاتف: ${b.phone}')">
+        <div class="ben-avatar ${pc}">${initials}</div>
+        <div class="ben-info">
+          <div class="ben-name">${b.name}</div>
+          <div class="ben-meta">
+            <span>📍 ${b.address}</span>
+            <span>👨‍👩‍👧 ${b.family} أفراد</span>
+          </div>
+          <div class="ben-meta" style="margin-top:3px;">
+            <span>${b.status}</span>
+          </div>
+          <div class="ben-days-chip ${daysClass}">${daysText}</div>
+        </div>
+        <div class="priority-badge ${pc}">${b.priority}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+let currentPriFilter = 'all';
+
+function filterBen(q) {
+  let list = DB.beneficiaries;
+  if (currentPriFilter !== 'all') list = list.filter(b=>b.priority===currentPriFilter);
+  if (q) list = list.filter(b=>b.name.includes(q)||b.id.includes(q)||b.address.includes(q));
+  buildBenList(list);
+}
+
+function filterBenPri(pri, el) {
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  currentPriFilter = pri;
+  filterBen(document.getElementById('ben-search').value);
+}
+
+// ═══════════════════════════════════════════════════
+// OPS LIST
+// ═══════════════════════════════════════════════════
+function buildOpsList(list) {
+  const el = document.getElementById('ops-full-list');
+  el.innerHTML = [...list].reverse().map(op => {
+    const e = opEmojis[op.type] || opEmojis["أخرى"];
+    return `
+      <div class="op-card" onclick="showToast('رقم: ${op.id}')">
+        <div class="op-chip" style="background:${e.bg}">${e.icon}</div>
+        <div class="op-info">
+          <div class="op-type">${op.type}</div>
+          <div class="op-name">${getBenName(op.benId)} • ${op.helpType}</div>
+        </div>
+        <div>
+          <div class="op-amount">${formatAmount(op.value)} دج</div>
+          <div class="op-date">${op.date}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// INVENTORY
+// ═══════════════════════════════════════════════════
+function buildInventory() {
+  const el = document.getElementById('inv-list');
+  el.innerHTML = DB.inventory.map(item => {
+    const pct = item.min > 0 ? Math.min((item.qty/item.min)*100, 100) : 100;
+    const cls = item.qty === 0 ? "danger" : item.qty < item.min ? "warning" : "ok";
+    const label = item.qty === 0 ? "نافد" : item.qty < item.min ? "⚠️ ناقص" : "✅ جيد";
+    const labelColor = cls==="danger"?"var(--red)":cls==="warning"?"#92600A":"var(--green)";
+    const icon = catEmojis[item.cat] || "📦";
+    return `
+      <div class="inv-card" onclick="showToast('${item.name} – كمية: ${item.qty}')">
+        <div class="inv-icon" style="background:${cls==="ok"?"var(--green-light)":cls==="warning"?"var(--gold-light)":"var(--red-light)"};">${icon}</div>
+        <div class="inv-info">
+          <div class="inv-name">${item.name}</div>
+          <div class="inv-cat">${item.cat} • الحد الأدنى: ${item.min}</div>
+          <div class="inv-bar-wrap">
+            <div class="inv-bar"><div class="inv-bar-fill ${cls}" style="width:${pct}%"></div></div>
+            <div class="inv-qty" style="color:${labelColor}">${item.qty} ${label}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// ALERTS
+// ═══════════════════════════════════════════════════
+function buildAlerts() {
+  const el = document.getElementById('alerts-content');
+
+  const over90 = DB.beneficiaries
+    .filter(b => daysSince(b.lastHelp) > 90)
+    .sort((a,b) => daysSince(b.lastHelp) - daysSince(a.lastHelp));
+
+  const lowStock = DB.inventory.filter(i => i.qty < i.min);
+
+  const overdueLoans = DB.loans
+    .filter(l => new Date(l.due) < TODAY)
+    .map(l => ({...l, invName: getInvName(l.invId), days: daysSince(l.due)}));
+
+  let html = '';
+
+  // Block 1
+  html += `<div class="alert-section-title">🔴 مستفيدون بلا مساعدة أكثر من 90 يوم (${over90.length})</div>`;
+  if (over90.length === 0) {
+    html += `<div style="padding:12px 16px;font-size:13px;color:var(--green);">✅ لا توجد حالات متأخرة</div>`;
+  } else {
+    html += over90.map(b => `
+      <div class="alert-item">
+        <div class="ai-icon" style="background:var(--red-light)">🙋</div>
+        <div class="ai-info">
+          <div class="ai-title">${b.name}</div>
+          <div class="ai-sub">${b.status} • ${b.address}</div>
+        </div>
+        <div class="ai-badge red">${daysSince(b.lastHelp)} يوم</div>
+      </div>
+    `).join('');
+  }
+
+  // Block 2
+  html += `<div class="alert-section-title" style="margin-top:8px;">🟡 مخزون ناقص (${lowStock.length})</div>`;
+  if (lowStock.length === 0) {
+    html += `<div style="padding:12px 16px;font-size:13px;color:var(--green);">✅ المخزون كافٍ</div>`;
+  } else {
+    html += lowStock.map(i => `
+      <div class="alert-item">
+        <div class="ai-icon" style="background:var(--gold-light)">${catEmojis[i.cat]||"📦"}</div>
+        <div class="ai-info">
+          <div class="ai-title">${i.name}</div>
+          <div class="ai-sub">الكمية: ${i.qty} | الحد الأدنى: ${i.min}</div>
+        </div>
+        <div class="ai-badge gold">ناقص ${i.min-i.qty}</div>
+      </div>
+    `).join('');
+  }
+
+  // Block 3
+  html += `<div class="alert-section-title" style="margin-top:8px;">🔴 إعارات متأخرة (${overdueLoans.length})</div>`;
+  if (overdueLoans.length === 0) {
+    html += `<div style="padding:12px 16px;font-size:13px;color:var(--green);">✅ كل الإعارات في الوقت</div>`;
+  } else {
+    html += overdueLoans.map(l => `
+      <div class="alert-item">
+        <div class="ai-icon" style="background:var(--red-light)">🔄</div>
+        <div class="ai-info">
+          <div class="ai-title">${l.invName}</div>
+          <div class="ai-sub">${l.entity} • موعد الإرجاع: ${l.due}</div>
+        </div>
+        <div class="ai-badge red">تأخر ${l.days} يوم</div>
+      </div>
+    `).join('');
+  }
+
+  html += '<div style="height:20px;"></div>';
+  el.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════
+// REPORTS
+// ═══════════════════════════════════════════════════
+function buildReports() {
+  const el = document.getElementById('reports-content');
+  const opTypes = ["توزيع غذائي","دعم مالي","كسوة","دعم طبي","مساعدة مدرسية","دعم سكن","أخرى"];
+  const colors  = ["#006633","#1A8C4E","#C8A84B","#CC0000","#3182CE","#9B59B6","#888"];
+  const maxOps  = Math.max(...opTypes.map(t => DB.operations.filter(o=>o.type===t).length), 1);
+  const totalDon= DB.donations.reduce((s,d)=>s+d.amount,0);
+  const donTypes = ["نقدي","عيني","إعانة","هبة","وصية"];
+
+  let html = `
+    <!-- Report 1 -->
+    <div class="report-card">
+      <div class="report-card-title" style="color:var(--green)">📊 العمليات حسب النوع</div>
+      ${opTypes.map((t,i) => {
+        const cnt = DB.operations.filter(o=>o.type===t).length;
+        const sum = DB.operations.filter(o=>o.type===t).reduce((s,o)=>s+o.value,0);
+        const pct = (cnt/maxOps)*100;
+        return `
+          <div class="report-row">
+            <div class="rr-label">${t}</div>
+            <div class="rr-bar-wrap">
+              <div class="rr-bar" style="width:${pct}%;background:${colors[i]};border-radius:6px;"></div>
+            </div>
+            <div class="rr-val" style="color:${colors[i]}">${cnt} (${formatAmount(sum)}دج)</div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+
+    <!-- Report 2 -->
+    <div class="report-card">
+      <div class="report-card-title" style="color:var(--gold)">💰 التبرعات حسب النوع</div>
+      ${donTypes.map((dt,i) => {
+        const cnt = DB.donations.filter(d=>d.type===dt).length;
+        const sum = DB.donations.filter(d=>d.type===dt).reduce((s,d)=>s+d.amount,0);
+        return `
+          <div class="report-row">
+            <div class="rr-label">${dt}</div>
+            <div class="rr-bar-wrap">
+              <div class="rr-bar" style="width:${totalDon>0?(sum/totalDon*100):0}%;background:var(--gold);border-radius:6px;"></div>
+            </div>
+            <div class="rr-val" style="color:var(--gold)">${cnt} | ${formatAmount(sum)} دج</div>
+          </div>
+        `;
+      }).join('')}
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--green-light);display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:700;">الإجمالي الكلي</span>
+        <span style="font-size:18px;font-weight:900;color:var(--gold);font-family:'Tajawal',sans-serif;">${totalDon.toLocaleString("ar-DZ")} دج</span>
+      </div>
+    </div>
+
+    <!-- Report 3 -->
+    <div class="report-card">
+      <div class="report-card-title" style="color:var(--red)">👥 توزيع المستفيدين حسب الأولوية</div>
+      ${[["عالية","var(--red)"],["متوسطة","var(--gold)"],["منخفضة","var(--green)"]].map(([p,col]) => {
+        const cnt = DB.beneficiaries.filter(b=>b.priority===p).length;
+        const pct = (cnt/DB.beneficiaries.length*100).toFixed(1);
+        return `
+          <div class="report-row">
+            <div class="rr-label" style="color:${col};font-weight:700;">${p}</div>
+            <div class="rr-bar-wrap">
+              <div class="rr-bar" style="width:${pct}%;background:${col};border-radius:6px;"></div>
+            </div>
+            <div class="rr-val" style="color:${col}">${cnt} (${pct}%)</div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+
+    <!-- Stats summary -->
+    <div class="report-card" style="margin-bottom:20px;">
+      <div class="report-card-title">📌 ملخص إحصائي</div>
+      ${[
+        ["إجمالي المستفيدين",DB.beneficiaries.length,"var(--green)"],
+        ["إجمالي أفراد الأسر",DB.beneficiaries.reduce((s,b)=>s+b.family,0),"var(--green-med)"],
+        ["إجمالي عمليات المساعدة",DB.operations.length,"var(--gold)"],
+        ["مجموع قيم المساعدات",DB.operations.reduce((s,o)=>s+o.value,0).toLocaleString("ar-DZ")+" دج","var(--gold)"],
+        ["إعارات متأخرة",DB.loans.filter(l=>new Date(l.due)<TODAY).length,"var(--red)"],
+        ["عناصر مخزون ناقصة",DB.inventory.filter(i=>i.qty<i.min).length,"var(--red)"],
+      ].map(([k,v,c])=>`
+        <div class="report-row">
+          <div class="rr-label">${k}</div>
+          <div class="rr-val" style="color:${c}">${v}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  el.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════
+const pageMap = {
+  'dash':    {page:'page-dash',   nav:'nav-dash',   fab:true},
+  'ben':     {page:'page-ben',    nav:'nav-ben',    fab:true},
+  'ops':     {page:'page-ops',    nav:'nav-ops',    fab:true},
+  'inv':     {page:'page-inv',    nav:'nav-inv',    fab:false},
+  'alerts':  {page:'page-alerts', nav:null,         fab:false},
+  'reports': {page:'page-reports',nav:'nav-reports',fab:false},
+};
+
+function showPage(name) {
+  const cfg = pageMap[name];
+  if (!cfg) return;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById(cfg.page).classList.add('active');
+  if (cfg.nav) document.getElementById(cfg.nav).classList.add('active');
+  document.getElementById('fab').style.display = cfg.fab ? 'flex' : 'none';
+  document.querySelector('.main-content').scrollTo({top:0, behavior:'smooth'});
+}
+
+// ═══════════════════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════════════════
+function buildBenDropdown() {
+  const sel = document.getElementById('f-ben-id');
+  DB.beneficiaries.forEach(b => {
+    const opt = document.createElement('option');
+    opt.value = b.id;
+    opt.textContent = `${b.id} – ${b.name}`;
+    sel.appendChild(opt);
+  });
+}
+
+function openAddModal() {
+  document.getElementById('add-modal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('add-modal').classList.remove('open');
+}
+function closeModalOnOverlay(e) {
+  if (e.target === document.getElementById('add-modal')) closeModal();
+}
+
+function submitOperation() {
+  const benId    = document.getElementById('f-ben-id').value;
+  const opType   = document.getElementById('f-op-type').value;
+  const helpType = document.getElementById('f-help-type').value;
+  const value    = parseInt(document.getElementById('f-value').value)||0;
+  const date     = document.getElementById('f-date').value;
+  const notes    = document.getElementById('f-notes').value;
+
+  if (!benId)  { showToast('⚠️ اختر المستفيد أولاً'); return; }
+  if (!date)   { showToast('⚠️ أدخل التاريخ'); return; }
+
+  const newId = "OPS-" + String(DB.operations.length+1).padStart(3,'0');
+  DB.operations.push({id:newId,date,type:opType,benId,helpType,value,notes});
+
+  // Update beneficiary last help
+  const ben = DB.beneficiaries.find(b=>b.id===benId);
+  if (ben) ben.lastHelp = date;
+
+  closeModal();
+  buildRecentOps();
+  buildOpsList(DB.operations);
+  buildUrgentList();
+  buildAlerts();
+  document.getElementById('kpi-ops').textContent = DB.operations.length;
+  showToast(`✅ تم حفظ عملية ${opType} بنجاح!`);
+}
+
+// ═══════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
